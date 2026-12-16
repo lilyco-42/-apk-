@@ -1,6 +1,6 @@
 # 跑都不跑
 
-当前版本：**v2.4.2**（versionCode 20402）
+当前版本：**v2.5.0**（versionCode 20500）
 
 独立包名：`com.caixukun.paodoubp`
 
@@ -27,7 +27,7 @@ https://api.github.com/repos/lilyco-42/-apk-/releases/latest
 
 | 操作 | 要改的 |
 |---|---|
-| 发当前这一版 | 推 tag `v2.4.2`，CI 自动构建签名包并发布到这个 Release |
+| 发当前这一版 | 推 tag `v2.5.0`，CI 自动构建签名包并发布到这个 Release |
 | 以后发新版 | 先递增 versionName、versionCode 和根目录 `update.json` 的 version，再打同名 tag |
 
 Release 上的资产名固定为 `PaDouBuPao_arm64-v8a_release.apk`（ASCII，便于

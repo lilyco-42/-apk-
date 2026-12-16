@@ -78,6 +78,11 @@ jobs:
           cp app/build/outputs/apk/release/*.apk dist/PaDouBuPao_arm64-v8a_release.apk
           ls -l dist
 
+      - name: Verify release certificate against v2.4.2
+        run: |
+          signer=$(find "$ANDROID_SDK_ROOT/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify --print-certs dist/*.apk | grep -F 'Signer #1 certificate SHA-256 digest: 8cbacf459a998dc9adc4cbad4fcbc39158182ff977233953e580c92fbabddfe6'
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
@@ -97,16 +102,11 @@ jobs:
           # 说明写在 workflow 里，update.json 是给 App 兜底检查用的清单，
           # 直接把 JSON 当 Release 正文会很难看。
           body: |
-            修复登录 / 注册提示「服务器返回数据解析失败」。
+            新版首页采用墨页风格，路线库、绘制和社区集中展示。
 
-            App 内所有网络请求此前使用 OkHttp 默认的 `okhttp/4.12.0` 标识，
-            被服务端反代的自动化脚本规则拦截成 403 纯文本，客户端解析失败后
-            只显示一句笼统的「解析失败」。现在统一发送
-            `PaDouBuPao/<版本号>`，失败提示也会带上 HTTP 状态码与服务端返回片段。
-
-            - 登录、注册、路线社区、图片加载、分享全部走统一 UA
-            - 更新检查改从本仓库获取（与上游签名不同，不要混装）
-            - 版本 v2.4.2 / 20402，仅 arm64-v8a
+            - 修复注册校验，更新账户与充值入口。
+            - 新注册账号不再赠送积分。畅跑卡、路线和付费下载仅限实付积分，已有余额保留。
+            - 从本仓库 v2.4.2 可直接覆盖升级，请勿卸载旧版。仅支持 arm64-v8a。
           draft: false
           prerelease: false
         env:

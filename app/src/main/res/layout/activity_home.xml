@@ -1,99 +1,44 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/surfaceBackground" android:fillViewport="true" android:clipToPadding="false">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="24dp">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/home_workspace" android:textColor="@color/colorPrimary" android:textSize="13sp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:text="@string/app_name"
-            android:textColor="@color/textPrimary" android:textSize="30sp" android:textStyle="bold" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="6dp" android:text="@string/home_intro_detail"
-            android:textColor="@color/textSecondary" android:textSize="14sp" />
-        <TextView android:id="@+id/tv_account_bar" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="14dp"
-            android:padding="12dp" android:text="未登录 · 点击登录"
-            android:background="@drawable/bg_cyber_card" android:clickable="true"
-            android:focusable="true" android:foreground="?attr/selectableItemBackground"
-            android:textColor="@color/colorPrimary" android:textSize="14sp" android:textStyle="bold" />
-        <LinearLayout android:id="@+id/card_mock_status" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="24dp"
-            android:orientation="vertical" android:padding="18dp" android:minHeight="48dp"
-            android:background="@drawable/bg_status_warn" android:clickable="true"
-            android:focusable="true" android:foreground="?attr/selectableItemBackground">
-            <TextView android:id="@+id/tv_mock_status_title" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:text="@string/home_mock_off_title"
-                android:textColor="@color/saberGold" android:textSize="15sp" android:textStyle="bold" />
-            <TextView android:id="@+id/tv_mock_status_detail" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="6dp"
-                android:text="@string/home_mock_off_detail" android:textColor="@color/textSecondary" android:textSize="13sp" />
-            <TextView android:id="@+id/tv_mock_status_action" android:layout_width="match_parent"
-                android:layout_height="wrap_content" android:layout_marginTop="10dp"
-                android:text="@string/home_mock_action" android:textColor="@color/saberGold" android:textSize="14sp" />
+<?xml version="1.0" ?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/surfaceBackground" android:fillViewport="true" android:clipToPadding="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:layout_marginTop="10dp">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/app_name" android:textColor="@color/textPrimary" android:textSize="21sp" android:layout_weight="1" android:gravity="center_vertical" android:drawableStart="@drawable/ic_ink_track" android:drawablePadding="10dp" android:textStyle="bold"/>
+            <ImageButton android:layout_width="48dp" android:layout_height="48dp" android:id="@+id/btn_settings" android:src="@drawable/ic_ink_tune" android:contentDescription="@string/app_settings" android:background="@drawable/bg_ink_ghost"/>
         </LinearLayout>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="28dp" android:layout_marginBottom="12dp" android:text="@string/home_intro"
-            android:textColor="@color/textPrimary" android:textSize="18sp" android:textStyle="bold" />
-        <LinearLayout android:id="@+id/card_route_create" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:padding="20dp"
-            android:orientation="vertical" android:background="@drawable/bg_route_primary"
-            android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/home_step_create" android:textColor="@color/colorPrimary" android:textSize="12sp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:text="@string/home_create_action" android:textColor="@color/textPrimary"
-                android:textSize="20sp" android:textStyle="bold" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="6dp" android:text="@string/home_create_detail" android:textColor="@color/textSecondary" android:textSize="14sp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ink_account" android:textColor="@color/textPrimary" android:textSize="15sp" android:id="@+id/tv_account_bar" android:drawableStart="@drawable/ic_ink_user" android:drawableEnd="@drawable/ic_ink_arrow" android:drawablePadding="12dp" android:padding="16dp" android:gravity="center_vertical" android:background="@drawable/bg_cyber_card" android:layout_marginTop="22dp" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ink_routes" android:textColor="@color/textPrimary" android:textSize="23sp" android:layout_marginTop="26dp" android:textStyle="bold"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/card_route_create" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="16dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_ink_draw" android:importantForAccessibility="no"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="16dp" android:layout_marginEnd="6dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ink_draw" android:textColor="@color/textPrimary" android:textSize="16sp" android:textStyle="bold"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ink_draw_detail" android:textColor="@color/textSecondary" android:textSize="13sp" android:layout_marginTop="4dp"/>
+            </LinearLayout>
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_ink_arrow" android:importantForAccessibility="no"/>
         </LinearLayout>
-        <LinearLayout android:id="@+id/card_route_run" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:padding="20dp"
-            android:orientation="vertical" android:background="@drawable/bg_cyber_card"
-            android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/home_step_run" android:textColor="@color/colorPrimary" android:textSize="12sp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:text="@string/home_route_run" android:textColor="@color/textPrimary"
-                android:textSize="20sp" android:textStyle="bold" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="6dp" android:text="@string/home_run_detail" android:textColor="@color/textSecondary" android:textSize="14sp" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="40dp" android:background="@color/surfaceStroke"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/card_route_library" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="16dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_ink_book" android:importantForAccessibility="no"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="16dp" android:layout_marginEnd="6dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ink_library" android:textColor="@color/textPrimary" android:textSize="16sp" android:textStyle="bold"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ink_library_detail" android:textColor="@color/textSecondary" android:textSize="13sp" android:layout_marginTop="4dp"/>
+            </LinearLayout>
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_ink_arrow" android:importantForAccessibility="no"/>
         </LinearLayout>
-        <LinearLayout android:id="@+id/card_route_library" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:padding="20dp"
-            android:orientation="vertical" android:background="@drawable/bg_cyber_card"
-            android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/home_step_manage" android:textColor="@color/colorPrimary" android:textSize="12sp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:text="@string/home_route_library" android:textColor="@color/textPrimary"
-                android:textSize="20sp" android:textStyle="bold" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="6dp" android:text="@string/home_library_detail" android:textColor="@color/textSecondary" android:textSize="14sp" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="40dp" android:background="@color/surfaceStroke"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/card_route_market" android:orientation="horizontal" android:gravity="center_vertical" android:paddingVertical="16dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true">
+            <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_ink_people" android:importantForAccessibility="no"/>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="16dp" android:layout_marginEnd="6dp">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ink_community" android:textColor="@color/textPrimary" android:textSize="16sp" android:textStyle="bold"/>
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ink_community_detail" android:textColor="@color/textSecondary" android:textSize="13sp" android:layout_marginTop="4dp"/>
+            </LinearLayout>
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_ink_arrow" android:importantForAccessibility="no"/>
         </LinearLayout>
-        <LinearLayout android:id="@+id/card_route_market" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:padding="20dp"
-            android:orientation="vertical" android:background="@drawable/bg_cyber_card"
-            android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="社区" android:textColor="@color/saberGold" android:textSize="12sp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="8dp" android:text="路线社区"
-                android:textColor="@color/textPrimary" android:textSize="20sp" android:textStyle="bold" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="6dp" android:text="别人上传的打卡路线，用积分购买；也可以上传自己的路线赚积分。"
-                android:textColor="@color/textSecondary" android:textSize="14sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:id="@+id/card_mock_status" android:orientation="vertical" android:padding="16dp" android:layout_marginTop="10dp" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/home_mock_off_title" android:textColor="@color/saberGold" android:textSize="14sp" android:id="@+id/tv_mock_status_title" android:textStyle="bold"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/home_mock_off_detail" android:textColor="@color/textSecondary" android:textSize="13sp" android:id="@+id/tv_mock_status_detail" android:layout_marginTop="6dp"/>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/home_mock_action" android:textColor="@color/textPrimary" android:textSize="14sp" android:id="@+id/tv_mock_status_action" android:layout_marginTop="8dp" android:textStyle="bold"/>
         </LinearLayout>
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:text="@string/home_tools"
-            android:textColor="@color/textSecondary" android:textSize="13sp" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_settings"
-            style="@style/SaberGhostButton" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:text="@string/app_settings" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_check_update"
-            style="@style/SaberGhostButton" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="@string/home_update_title" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/ink_start" android:textColor="@color/colorOnPrimary" android:textSize="16sp" android:id="@+id/card_route_run" android:minHeight="54dp" android:gravity="center" android:paddingVertical="14dp" android:layout_marginTop="18dp" android:background="@drawable/bg_ink_paper" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground" android:textStyle="bold"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/home_update_title" android:textColor="@color/textSecondary" android:textSize="14sp" android:id="@+id/btn_check_update" android:minHeight="48dp" android:gravity="center" android:layout_marginTop="8dp" android:layout_marginBottom="20dp" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true"/>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

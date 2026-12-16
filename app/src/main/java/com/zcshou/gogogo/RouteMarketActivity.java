@@ -275,9 +275,9 @@ public class RouteMarketActivity extends BaseActivity {
         int income = RouteMarketClient.sellerIncome(it.price);
         new MaterialAlertDialogBuilder(this)
                 .setTitle("购买路线")
-                .setMessage(it.name + "\n\n价格 " + it.price + " 积分\n"
+                .setMessage(it.name + "\n\n价格 " + it.price + " 实付积分\n"
                         + "作者实得 " + income + " 积分（平台抽成 " + fee + " 积分，10%）\n\n"
-                        + "当前余额 " + WebPointsManager.getBalance(this) + " 积分")
+                        + "总积分（含不可抵扣的赠分） " + WebPointsManager.getBalance(this) + " 积分")
                 .setPositiveButton("确认购买", (d, w) -> doBuy(it))
                 .setNegativeButton("取消", null)
                 .show();
@@ -744,7 +744,7 @@ public class RouteMarketActivity extends BaseActivity {
         box.addView(pass2Input);
 
         TextView hint = new TextView(this);
-        hint.setText("注册即送 25 积分，可直接用来购买路线。");
+        hint.setText("购买路线仅限实付积分，注册赠分不可抵扣。");
         hint.setTextSize(12);
         hint.setTextColor(getColor(R.color.textSecondary));
         hint.setPadding(0, pad / 2, 0, 0);
@@ -864,7 +864,7 @@ public class RouteMarketActivity extends BaseActivity {
     private void showTopUpDialog() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("积分不足")
-                .setMessage("充值或兑换积分后再来购买。")
+                .setMessage("请先充值实付积分，赠分不能购买路线。")
                 .setPositiveButton("去充值", (d, w) -> {
                     try {
                         startActivity(new Intent(Intent.ACTION_VIEW,

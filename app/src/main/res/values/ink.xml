@@ -1,0 +1,19 @@
+<resources>
+    <string name="ink_account">登录或注册</string>
+    <string name="ink_routes">我的路线</string>
+    <string name="ink_draw">绘制路线</string>
+    <string name="ink_draw_detail">在地图上标记途经点并保存</string>
+    <string name="ink_library">路线库</string>
+    <string name="ink_library_detail">查看、编辑或导入已有路线</string>
+    <string name="ink_community">路线社区</string>
+    <string name="ink_community_detail">浏览其他人分享的路线</string>
+    <string name="ink_start">选择路线并开始</string>
+    <string name="ink_login_heading">登录校园跑</string>
+    <string name="ink_login_caption">使用 lain42.top 账号查看积分和畅跑卡。</string>
+    <string name="ink_username">用户名</string>
+    <string name="ink_password">密码</string>
+    <string name="ink_login">登录</string>
+    <string name="ink_register">注册账号</string>
+    <string name="ink_activation">卡密激活</string>
+    <string name="ink_required">请填写此项</string>
+</resources>

@@ -1,0 +1,35 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@drawable/bg_cyber_card" android:fillViewport="false">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="22dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:drawableStart="@drawable/ic_ink_user" android:drawablePadding="10dp"
+            android:gravity="center_vertical" android:text="@string/ink_login_heading"
+            android:textSize="22sp" android:textStyle="bold" android:textColor="@color/textPrimary"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="@string/ink_login_caption"
+            android:textColor="@color/textSecondary" android:textSize="14sp"/>
+        <EditText android:id="@+id/login_username" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="20dp"
+            android:background="@drawable/bg_ink_ghost" android:paddingHorizontal="18dp" android:paddingVertical="14dp"
+            android:inputType="textNoSuggestions" android:autofillHints="username" android:singleLine="true"
+            android:hint="@string/ink_username" android:textSize="16sp" android:imeOptions="actionNext"/>
+        <EditText android:id="@+id/login_password" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:background="@drawable/bg_ink_ghost" android:paddingHorizontal="18dp" android:paddingVertical="14dp"
+            android:inputType="textPassword" android:autofillHints="password" android:singleLine="true"
+            android:hint="@string/ink_password" android:textSize="16sp" android:imeOptions="actionDone"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/login_submit"
+            style="@style/AppTheme.Button" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="56dp" android:layout_marginTop="16dp" android:text="@string/ink_login"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <Button android:id="@+id/login_register" style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="@string/ink_register" android:textColor="@color/textPrimary"/>
+            <Button android:id="@+id/login_activation" style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:text="@string/ink_activation" android:textColor="@color/textSecondary"/>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

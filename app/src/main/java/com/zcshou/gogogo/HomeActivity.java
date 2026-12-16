@@ -58,7 +58,9 @@ public class HomeActivity extends BaseActivity {
         findViewById(R.id.btn_settings).setOnClickListener(v -> open(SettingsActivity.class));
         findViewById(R.id.card_mock_status).setOnClickListener(v -> openMockLocationSettings());
 
-        requestMissingPermissions();
+        if (com.acooldog.toolbox.config.WebPointsManager.isLoggedIn(this)) {
+            requestMissingPermissions();
+        }
         checkGiteeReleaseUpdate(false);
         refreshMockStatus();
 
@@ -142,6 +144,10 @@ public class HomeActivity extends BaseActivity {
 
     private void openMockLocationSettings() {
         if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            if (!sharedPreferences.getBoolean("location_prompted", false)) {
+                requestMissingPermissions();
+                return;
+            }
             startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     Uri.parse("package:" + getPackageName())));
             return;
@@ -160,6 +166,7 @@ public class HomeActivity extends BaseActivity {
             addIfMissing(missing, Manifest.permission.POST_NOTIFICATIONS);
         }
         if (!missing.isEmpty()) {
+            sharedPreferences.edit().putBoolean("location_prompted", true).apply();
             requestPermissions(missing.toArray(new String[0]), SDK_PERMISSION_REQUEST);
         }
     }
@@ -317,7 +324,7 @@ public class HomeActivity extends BaseActivity {
             return;
         }
         if (!com.acooldog.toolbox.config.WebPointsManager.isLoggedIn(this)) {
-            accountView.setText("未登录 · 点击登录");
+            accountView.setText(R.string.ink_account);
             return;
         }
         String user = com.acooldog.toolbox.config.WebPointsManager.getUsername(this);
@@ -436,10 +443,10 @@ public class HomeActivity extends BaseActivity {
 
         new MaterialAlertDialogBuilder(this)
                 .setTitle("校园跑 · 6 个月畅跑卡")
-                .setMessage("价格 " + price + " 积分（¥45）\n"
+                .setMessage("价格 " + price + " 实付积分（¥45），赠分不可抵扣\n"
                         + "有效期内模拟路线不扣积分，不限次数。\n\n"
-                        + "当前积分 " + balance
-                        + (balance < price ? "\n\n积分不足，还差 " + (price - balance) + " 积分" : ""))
+                        + "总积分（含赠分） " + balance
+                        + (balance < price ? "\n\n实付积分至少还差 " + (price - balance) + " 积分" : ""))
                 .setPositiveButton(balance < price ? "去充值" : "立即开通", (d, w) -> {
                     if (balance < price) {
                         open(RechargeActivity.class);
@@ -493,40 +500,45 @@ public class HomeActivity extends BaseActivity {
     }
 
     private void showLoginDialog() {
-        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
-        box.setOrientation(android.widget.LinearLayout.VERTICAL);
-        int pad = (int) (getResources().getDisplayMetrics().density * 20);
-        box.setPadding(pad, pad / 2, pad, 0);
-
-        final android.widget.EditText userInput = new android.widget.EditText(this);
-        userInput.setHint("站点账号 / 用户名");
-        userInput.setSingleLine(true);
-        box.addView(userInput);
-
-        final android.widget.EditText passInput = new android.widget.EditText(this);
-        passInput.setHint("密码");
-        passInput.setSingleLine(true);
-        passInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
-                | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        box.addView(passInput);
-
-        new MaterialAlertDialogBuilder(this)
-                .setTitle("登录 lain42 账号")
-                .setView(box)
-                .setCancelable(false)
-                .setNeutralButton("注册新账号", (dialog, which) -> showRegisterDialog())
-                .setPositiveButton("登录", (dialog, which) -> {
-                    String u = userInput.getText().toString().trim();
-                    String p = passInput.getText().toString();
-                    if (u.isEmpty() || p.isEmpty()) {
-                        GoUtils.DisplayToast(this, "请输入账号和密码");
-                        showLoginDialog();
-                        return;
-                    }
-                    doLogin(u, p);
-                })
-                .setNegativeButton("卡密激活", (dialog, which) -> showCardActivationDialog())
-                .show();
+        if (isFinishing() || isDestroyed()) return;
+        android.app.Dialog dialog = new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_campus_login);
+        dialog.setCancelable(false);
+        android.widget.EditText user = dialog.findViewById(R.id.login_username);
+        android.widget.EditText pass = dialog.findViewById(R.id.login_password);
+        View submit = dialog.findViewById(R.id.login_submit);
+        submit.setOnClickListener(v -> {
+            String username = user.getText().toString().trim();
+            String password = pass.getText().toString();
+            if (username.isEmpty() || password.isEmpty()) {
+                android.widget.EditText field = username.isEmpty() ? user : pass;
+                field.setError(getString(R.string.ink_required));
+                field.requestFocus();
+                return;
+            }
+            dialog.dismiss();
+            doLogin(username, password);
+        });
+        pass.setOnEditorActionListener((v, action, event) ->
+                action == android.view.inputmethod.EditorInfo.IME_ACTION_DONE && submit.performClick());
+        dialog.findViewById(R.id.login_register).setOnClickListener(v -> {
+            dialog.dismiss();
+            showRegisterDialog();
+        });
+        dialog.findViewById(R.id.login_activation).setOnClickListener(v -> {
+            dialog.dismiss();
+            showCardActivationDialog();
+        });
+        dialog.show();
+        android.view.Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.transparent);
+            android.util.DisplayMetrics m = getResources().getDisplayMetrics();
+            int width = Math.min((int) (m.widthPixels * 0.91f), (int) (420 * m.density));
+            window.setLayout(width, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
     }
 
     /** App 内注册，直接调 /register，注册成功即登录，不跳浏览器。 */
@@ -537,7 +549,7 @@ public class HomeActivity extends BaseActivity {
         box.setPadding(pad, pad / 2, pad, 0);
 
         final android.widget.EditText userInput = new android.widget.EditText(this);
-        userInput.setHint("用户名（3-24 位字母/数字/下划线）");
+        userInput.setHint("用户名（3–24 位字母、数字或下划线）");
         userInput.setSingleLine(true);
         box.addView(userInput);
 
@@ -562,22 +574,31 @@ public class HomeActivity extends BaseActivity {
         box.addView(emailInput);
 
         final android.widget.EditText refInput = new android.widget.EditText(this);
-        refInput.setHint("邀请码（可选，填了对方拿分成）");
+        refInput.setHint("邀请码（可选）");
         refInput.setSingleLine(true);
         refInput.setInputType(android.text.InputType.TYPE_CLASS_TEXT
                 | android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS);
         box.addView(refInput);
 
         android.widget.TextView hint = new android.widget.TextView(this);
-        hint.setText("注册即送 25 积分，可直接用来跑路线。");
+        hint.setText("注册不赠送积分。登录后可在账户中充值。");
         hint.setTextSize(12);
         hint.setTextColor(getColor(R.color.textSecondary));
         hint.setPadding(0, pad / 2, 0, 0);
         box.addView(hint);
 
+        for (android.widget.EditText field : new android.widget.EditText[]{
+                userInput, passInput, pass2Input, emailInput, refInput}) {
+            field.setBackgroundResource(R.drawable.bg_ink_ghost);
+            field.setTextSize(15);
+            field.setPadding(pad, pad * 2 / 3, pad, pad * 2 / 3);
+            ((android.widget.LinearLayout.LayoutParams) field.getLayoutParams()).bottomMargin = pad / 2;
+        }
+        android.widget.ScrollView form = new android.widget.ScrollView(this);
+        form.addView(box);
         new MaterialAlertDialogBuilder(this)
                 .setTitle("注册 lain42 账号")
-                .setView(box)
+                .setView(form)
                 .setCancelable(false)
                 .setPositiveButton("注册", (dialog, which) -> {
                     String u = userInput.getText().toString().trim();
@@ -774,7 +795,7 @@ public class HomeActivity extends BaseActivity {
     private void showNotEnoughDialog(int balance) {
         new MaterialAlertDialogBuilder(this)
                 .setTitle("积分不足")
-                .setMessage("当前积分 " + balance + "，每次模拟需要 "
+                .setMessage("总积分（含赠分） " + balance + "，每次模拟需要 "
                         + com.acooldog.toolbox.config.WebPointsManager.COST_PER_RUN + " 积分。")
                 .setPositiveButton("去充值", (dialog, which) ->
                         openUrl(com.acooldog.toolbox.config.WebPointsManager.SITE_BUY))
