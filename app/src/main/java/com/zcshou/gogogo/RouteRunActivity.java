@@ -235,6 +235,7 @@ public class RouteRunActivity extends BaseActivity {
     private WindowManager.LayoutParams floatingWindowLayoutParams;
     private Marker floatingWindowMarker;
     private boolean floatingWindowVisible;
+    private long nextCameraCheck;
     private double floatingWindowBdLongitude;
     private double floatingWindowBdLatitude;
     private boolean floatingWindowHasPoint;
@@ -485,15 +486,15 @@ public class RouteRunActivity extends BaseActivity {
             } else {
                 simulationMarker.setPosition(latLng);
             }
-            MapStatus camera = baiduMap.getMapStatus();
-            if (!liveRouteEditVerticesVisible && camera != null && camera.bound != null
-                    && !camera.bound.contains(latLng)) {
-                baiduMap.animateMapStatus(MapStatusUpdateFactory.newLatLng(latLng));
+            long now = android.os.SystemClock.uptimeMillis();
+            if (!liveRouteEditVerticesVisible && now >= nextCameraCheck) {
+                nextCameraCheck = now + 500L;
+                MapStatus camera = baiduMap.getMapStatus();
+                if (camera != null && camera.bound != null && !camera.bound.contains(latLng)) {
+                    baiduMap.animateMapStatus(MapStatusUpdateFactory.newLatLng(latLng));
+                }
             }
-            updateFloatingWindowPosition(
-                    simulationFrame.getPoint().getWgsLongitude(),
-                    simulationFrame.getPoint().getWgsLatitude()
-            );
+            updateFloatingMarker(latLng.longitude, latLng.latitude);
         });
 
         viewModel.isRunning().observe(this, isRunning -> {
@@ -3692,8 +3693,14 @@ public class RouteRunActivity extends BaseActivity {
 
     private void updateFloatingWindowPosition(double longitude, double latitude) {
         double[] bdCoordinates = MapUtils.wgs2bd09(longitude, latitude);
-        floatingWindowBdLongitude = bdCoordinates[0];
-        floatingWindowBdLatitude = bdCoordinates[1];
+        updateFloatingMarker(bdCoordinates[0], bdCoordinates[1]);
+    }
+
+    private void updateFloatingMarker(double longitude, double latitude) {
+        if (floatingWindowHasPoint && floatingWindowBdLongitude == longitude
+                && floatingWindowBdLatitude == latitude) return;
+        floatingWindowBdLongitude = longitude;
+        floatingWindowBdLatitude = latitude;
         floatingWindowHasPoint = true;
         syncFloatingWindowMarker();
     }
@@ -3896,7 +3903,10 @@ public class RouteRunActivity extends BaseActivity {
     private final class ServiceGateway implements LocationSimulationGateway {
         @Override
         public void pushLocation(double longitude, double latitude, double altitude, float speed, float bearing) {
-            updateFloatingWindowPosition(longitude, latitude);
+            // LiveData supplies projected coordinates while the screen is active.
+            if (!getLifecycle().getCurrentState().isAtLeast(Lifecycle.State.STARTED)) {
+                updateFloatingWindowPosition(longitude, latitude);
+            }
             if (serviceBinder != null) {
                 serviceBinder.setMotion(longitude, latitude, altitude, speed, bearing);
                 XLog.d("RouteRunActivity: pushed motion directly to ServiceGo");

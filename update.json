@@ -1,6 +1,6 @@
 {
-  "version": "v2.5.1",
-  "name": "跑都不跑 v2.5.1",
-  "body": "更新入口已迁至 [lilyco42.top/campus/](https://lilyco42.top/campus/)。如果下方下载失败，请在浏览器打开新入口，选择「下载 Android 安装包」。原账号和畅跑卡继续有效。\n\n新版首页采用墨页风格，路线库、绘制和社区集中展示。\n\n- 修复注册校验，更新账户与充值入口。\n- 新注册账号不再赠送积分。畅跑卡、路线和付费下载仅限实付积分，已有余额保留。\n- 从本仓库 v2.4.2 可直接覆盖升级，请勿卸载旧版。仅支持 arm64-v8a。",
+  "version": "v2.5.2",
+  "name": "跑都不跑 v2.5.2",
+  "body": "更新入口已迁至 [lilyco42.top/campus/](https://lilyco42.top/campus/)。如果下方下载失败，请在浏览器打开新入口，选择「下载 Android 安装包」。原账号和畅跑卡继续有效。\n\n优化路线地图与账户刷新\n\n- 悬浮窗显示整条路线，缩放窗口后自动适配。\n- 路线使用圆角和白色描边，减少镜头跳动和重复坐标转换。\n- 切换账户时清理旧积分和畅跑卡缓存，忽略旧请求返回。\n- 仅支持 arm64-v8a，请直接覆盖升级，无需卸载。",
   "download_url": "https://github.com/lilyco-42/-apk-/releases/latest/download/PaDouBuPao_arm64-v8a_release.apk"
 }

@@ -56,8 +56,8 @@ android {
         applicationId "com.caixukun.paodoubp"
         minSdkVersion 28
         targetSdkVersion 36
-        versionCode 20501
-        versionName 'v2.5.1' // https://semver.org/lang/zh-CN/
+        versionCode 20502
+        versionName 'v2.5.2' // https://semver.org/lang/zh-CN/
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         resourceConfigurations += ['zh', 'zh-rCN', 'en', 'en-rUS']
         ndk {
