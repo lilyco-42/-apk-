@@ -2,6 +2,8 @@
 
 当前版本：**v2.5.1**（versionCode 20501）
 
+[Lilyco 校园跑下载与更新](https://lilyco42.top/campus/) · [GitHub 备用下载](https://github.com/lilyco-42/-apk-/releases/latest)
+
 独立包名：`com.caixukun.paodoubp`
 
 绘制路线、沿路线模拟定位、检查更新。
