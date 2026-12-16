@@ -223,6 +223,8 @@ public class RouteRunActivity extends BaseActivity {
     private View completionOverlay;
     private WindowManager floatingWindowManager;
     private FrameLayout floatingWindowRoot;
+    private int mainRouteRevision;
+    private int floatingRouteRevision;
     private MapView floatingWindowMapView;
     private BaiduMap floatingWindowBaiduMap;
     private TextView floatingWindowTitleView;
@@ -447,7 +449,10 @@ public class RouteRunActivity extends BaseActivity {
         viewModel.getSelectedRoute().observe(this, routeDefinition -> {
             if (routeDefinition == null) {
                 currentRouteView.setText(getString(R.string.route_current_none));
+                mainRouteRevision++;
                 baiduMap.clear();
+                floatingWindowHasPoint = false;
+                updateFloatingWindowRoute(null);
                 simulationMarker = null;
                 clearLiveRouteEditState(false);
                 updatePrivacyMask(null);
@@ -480,7 +485,9 @@ public class RouteRunActivity extends BaseActivity {
             } else {
                 simulationMarker.setPosition(latLng);
             }
-            if (!liveRouteEditVerticesVisible) {
+            MapStatus camera = baiduMap.getMapStatus();
+            if (!liveRouteEditVerticesVisible && camera != null && camera.bound != null
+                    && !camera.bound.contains(latLng)) {
                 baiduMap.animateMapStatus(MapStatusUpdateFactory.newLatLng(latLng));
             }
             updateFloatingWindowPosition(
@@ -1401,21 +1408,29 @@ public class RouteRunActivity extends BaseActivity {
         );
     }
 
+    private void addRouteLayers(BaiduMap target, List<LatLng> points, float width, boolean editable) {
+        // Keep the outline behind the editable line and all markers.
+        for (int layer = 0; layer < 2; layer++) {
+            boolean outline = layer == 0;
+            target.addOverlay(new PolylineOptions()
+                    .points(points)
+                    .width(Math.max(1, Math.round(dp(width + (outline ? 3f : 0f)))))
+                    .color(outline ? 0xEEFFFFFF : 0xFF1466D9)
+                    .lineJoinType(PolylineOptions.LineJoinType.LineJoinRound)
+                    .lineCapType(PolylineOptions.LineCapType.LineCapRound)
+                    .zIndex(layer - 2)
+                    .clickable(!outline && editable));
+        }
+    }
+
     private void drawRoute(RouteDefinition routeDefinition, boolean focusRoute) {
+        mainRouteRevision++;
         baiduMap.clear();
         simulationMarker = null;
         List<LatLng> latLngs = buildRouteLatLngs(routeDefinition);
         if (latLngs.size() > 1) {
-            OverlayOptions polyline = new PolylineOptions()
-                    .width(8)
-                    .color(0xAA1565C0)
-                    .clickable(
-                            liveRouteEditEnabled
-                                    && canEditSelectedRouteLive(routeDefinition)
-                                    && !liveRouteEditVerticesVisible
-                    )
-                    .points(latLngs);
-            baiduMap.addOverlay(polyline);
+            addRouteLayers(baiduMap, latLngs, 5f, liveRouteEditEnabled
+                    && canEditSelectedRouteLive(routeDefinition) && !liveRouteEditVerticesVisible);
         }
         if (liveRouteEditEnabled && liveRouteEditVerticesVisible && canEditSelectedRouteLive(routeDefinition)) {
             renderEditableRouteVertices(routeDefinition);
@@ -1503,7 +1518,9 @@ public class RouteRunActivity extends BaseActivity {
         if (latLngs.isEmpty() || mapView == null || baiduMap == null) {
             return;
         }
+        final int revision = mainRouteRevision;
         mapView.post(() -> {
+            if (revision != mainRouteRevision || isFinishing() || isDestroyed()) return;
             if (latLngs.size() == 1) {
                 baiduMap.animateMapStatus(MapStatusUpdateFactory.newLatLngZoom(latLngs.get(0), 18f));
                 return;
@@ -1512,11 +1529,17 @@ public class RouteRunActivity extends BaseActivity {
             for (LatLng latLng : latLngs) {
                 builder.include(latLng);
             }
-            int horizontalPadding = Math.round(dp(48f));
+            int horizontalPadding = Math.min(Math.round(dp(48f)), mapView.getWidth() / 5);
             int topPadding = Math.round(dp(48f));
             int bottomPadding = panelCollapsed ? Math.round(dp(120f)) : Math.round(dp(260f));
+            bottomPadding = Math.min(bottomPadding, Math.max(0, mapView.getHeight() - topPadding - Math.round(dp(96f))));
+            LatLngBounds area = builder.build();
+            if (area.northeast.equals(area.southwest)) {
+                baiduMap.animateMapStatus(MapStatusUpdateFactory.newLatLngZoom(latLngs.get(0), 18f));
+                return;
+            }
             MapStatusUpdate update = MapStatusUpdateFactory.newLatLngBounds(
-                    builder.build(),
+                    area,
                     horizontalPadding,
                     topPadding,
                     horizontalPadding,
@@ -3618,27 +3641,30 @@ public class RouteRunActivity extends BaseActivity {
         if (floatingWindowBaiduMap == null) {
             return;
         }
+        floatingRouteRevision++;
         floatingWindowBaiduMap.clear();
         floatingWindowMarker = null;
         if (routeDefinition == null || routeDefinition.getPoints().isEmpty()) {
             return;
         }
-        List<LatLng> latLngs = new ArrayList<>();
-        for (RoutePoint routePoint : routeDefinition.getPoints()) {
-            latLngs.add(new LatLng(routePoint.getBdLatitude(), routePoint.getBdLongitude()));
-        }
+        List<LatLng> latLngs = buildRouteLatLngs(routeDefinition);
         if (latLngs.size() > 1) {
-            floatingWindowBaiduMap.addOverlay(new PolylineOptions()
-                    .width(8)
-                    .color(0xAA1565C0)
-                    .points(latLngs));
+            addRouteLayers(floatingWindowBaiduMap, latLngs, 3f, false);
         }
-        floatingWindowBaiduMap.setMapStatus(MapStatusUpdateFactory.newMapStatus(
-                new MapStatus.Builder()
-                        .target(latLngs.get(0))
-                        .zoom(18f)
-                        .build()
-        ));
+        final MapView view = floatingWindowMapView;
+        if (view == null) return;
+        final BaiduMap target = floatingWindowBaiduMap;
+        final int revision = floatingRouteRevision;
+        view.post(() -> {
+            if (view != floatingWindowMapView || revision != floatingRouteRevision) return;
+            LatLngBounds.Builder bounds = new LatLngBounds.Builder();
+            for (LatLng point : latLngs) bounds.include(point);
+            LatLngBounds area = bounds.build();
+            int inset = Math.min(Math.round(dp(18f)), Math.min(view.getWidth(), view.getHeight()) / 4);
+            target.setMapStatus(area.northeast.equals(area.southwest)
+                    ? MapStatusUpdateFactory.newLatLngZoom(latLngs.get(0), 18f)
+                    : MapStatusUpdateFactory.newLatLngBounds(area, inset, inset, inset, inset));
+        });
         syncFloatingWindowMarker();
     }
 
@@ -3654,7 +3680,7 @@ public class RouteRunActivity extends BaseActivity {
         } else {
             floatingWindowMarker.setPosition(latLng);
         }
-        floatingWindowBaiduMap.animateMapStatus(MapStatusUpdateFactory.newLatLng(latLng));
+
     }
 
     private String routeTitleForFloatingWindow(@Nullable RouteDefinition routeDefinition) {
@@ -3731,6 +3757,7 @@ public class RouteRunActivity extends BaseActivity {
                         currentScale,
                         prefsStore.getRouteFloatingWindowButtonSizeDp()
                 );
+                updateFloatingWindowRoute(viewModel.getSelectedRoute().getValue());
                 return true;
             default:
                 return false;

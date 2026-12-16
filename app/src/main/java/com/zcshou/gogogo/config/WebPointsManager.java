@@ -91,8 +91,11 @@ public final class WebPointsManager {
     }
 
     public static void saveSession(Context c, String token, String username) {
-        prefs(c).edit()
-                .putString(PREF_TOKEN, token)
+        android.content.SharedPreferences.Editor edit = prefs(c).edit();
+        if (!getToken(c).equals(token)) {
+            edit.remove(PREF_BALANCE).remove(PREF_PASS_UNTIL).remove(PREF_PASS_CHECKED);
+        }
+        edit.putString(PREF_TOKEN, token)
                 .putString(PREF_USER, username)
                 .apply();
     }
