@@ -78,17 +78,22 @@ jobs:
           cp app/build/outputs/apk/release/*.apk dist/PaDouBuPao_arm64-v8a_release.apk
           ls -l dist
 
-      - name: Verify release certificate against v2.4.2
-        run: |
-          signer=$(find "$ANDROID_SDK_ROOT/build-tools" -name apksigner | sort -V | tail -1)
-          "$signer" verify --print-certs dist/*.apk | grep -F 'Signer #1 certificate SHA-256 digest: 8cbacf459a998dc9adc4cbad4fcbc39158182ff977233953e580c92fbabddfe6'
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: apk-release
           path: dist/*.apk
           if-no-files-found: error
+
+      - name: Verify release certificate against v2.4.2
+        shell: bash
+        run: |
+          signer="$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner"
+          if [[ ! -x "$signer" ]]; then
+            signer=$(find "$ANDROID_SDK_ROOT/build-tools" -name apksigner | sort -V | tail -1)
+          fi
+          "$signer" verify --print-certs dist/*.apk | tee "$RUNNER_TEMP/signature-check"
+          grep -iF "certificate SHA-256 digest: 8cbacf459a998dc9adc4cbad4fcbc39158182ff977233953e580c92fbabddfe6" "$RUNNER_TEMP/signature-check"
 
       # 推 v* 标签时把签名包直接发到 Release：
       # App 内置更新检查（GiteeReleaseChecker）读的是 releases/latest，

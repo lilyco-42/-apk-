@@ -1,6 +1,6 @@
 {
-  "version": "v2.5.0",
-  "name": "跑都不跑 v2.5.0",
+  "version": "v2.5.1",
+  "name": "跑都不跑 v2.5.1",
   "body": "新版首页采用墨页风格，路线库、绘制和社区集中展示。\n\n- 修复注册校验，更新账户与充值入口。\n- 新注册账号不再赠送积分。畅跑卡、路线和付费下载仅限实付积分，已有余额保留。\n- 从本仓库 v2.4.2 可直接覆盖升级，请勿卸载旧版。仅支持 arm64-v8a。",
   "download_url": "https://github.com/lilyco-42/-apk-/releases/latest/download/PaDouBuPao_arm64-v8a_release.apk"
 }
