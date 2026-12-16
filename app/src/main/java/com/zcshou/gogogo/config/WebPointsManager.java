@@ -20,7 +20,8 @@ import org.json.JSONObject;
  * 对接 lain42.top 站点账号 + 积分体系。
  *
  * 服务端接口（已验证可用）：
- *   POST {BASE}/register        {username, password, email}  -> {ok, token, username, signup_bonus}
+ *   GET  {BASE}/register/challenge -> {challenge, min_age, ttl}
+ *   POST {BASE}/register        {username, password, email, challenge}  -> {ok, token, username, signup_bonus}
  *   POST {BASE}/login           {username, password}         -> {ok, token, username}
  *   GET  {BASE}/me              Authorization: Bearer <token> -> {ok, username, points:{balance}, entitlements}
  *   GET  {BASE}/points          Authorization: Bearer <token> -> {ok, points:{balance}}
@@ -36,8 +37,8 @@ public final class WebPointsManager {
 
     /** 用户侧页面（登录/充值/卡密兑换都在站点里）。 */
     public static final String SITE_HOME = "https://lain42.top/";
-    public static final String SITE_BUY = "https://lain42.top/sub/buy.html";
-    public static final String SITE_ACCOUNT = "https://lain42.top/account/";
+    public static final String SITE_BUY = "https://lain42.top/shop/#topup";
+    public static final String SITE_ACCOUNT = "https://lain42.top/account/?from=paodou";
 
     /** 每次开始一次模拟消耗多少积分（无畅跑卡时）。 */
     public static final int COST_PER_RUN = 1;
@@ -251,7 +252,37 @@ public final class WebPointsManager {
             }
         } catch (Exception ignored) {
         }
-        send(c, "/register", "POST", json, cb);
+        // Only submit once, after the server's minimum delay. Never reuse a challenge.
+        Context app = c.getApplicationContext();
+        send(app, "/register/challenge", "GET", null, new Callback() {
+            @Override public void onFailure(@NonNull Call call, @NonNull java.io.IOException e) {
+                cb.onFailure(call, e);
+            }
+
+            @Override public void onResponse(@NonNull Call call, @NonNull okhttp3.Response response)
+                    throws java.io.IOException {
+                if (!response.isSuccessful()) {
+                    cb.onResponse(call, response);
+                    return;
+                }
+                int waitSeconds;
+                try (okhttp3.Response result = response) {
+                    JSONObject data = new JSONObject(result.body().string());
+                    String challenge = data.optString("challenge", "");
+                    waitSeconds = data.optInt("min_age", 2);
+                    if (challenge.isEmpty() || waitSeconds < 0 || waitSeconds > 60
+                            || waitSeconds >= data.optInt("ttl", 1800)) {
+                        throw new org.json.JSONException("invalid challenge");
+                    }
+                    json.put("challenge", challenge);
+                } catch (org.json.JSONException | java.io.IOException error) {
+                    cb.onFailure(call, new java.io.IOException("注册校验失败，请重试", error));
+                    return;
+                }
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                        () -> send(app, "/register", "POST", json, cb), waitSeconds * 1000L + 150);
+            }
+        });
     }
 
     /** 拉取账号信息（含积分余额）。 */
