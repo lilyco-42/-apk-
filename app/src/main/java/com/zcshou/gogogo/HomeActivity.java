@@ -1,5 +1,7 @@
 package com.acooldog.toolbox;
 
+import com.acooldog.toolbox.config.WebPointsManager;
+
 import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -29,6 +31,8 @@ import io.noties.markwon.Markwon;
 import okhttp3.OkHttpClient;
 
 public class HomeActivity extends BaseActivity {
+    private int accountRevision;
+    private android.widget.TextView accountView;
     private static final String PREF_IGNORED_RELEASE = "pref_ignored_gitee_release";
     private static final String PREF_LAST_AUTO_CHECK_TIME = "pref_last_auto_check_time";
     private static final int SDK_PERMISSION_REQUEST = 127;
@@ -74,8 +78,7 @@ public class HomeActivity extends BaseActivity {
                 }
             });
         }
-        refreshAccountBar();
-        checkCardLicense();
+        if (!WebPointsManager.isLoggedIn(this)) showLoginDialog();
     }
 
     @Override
@@ -286,40 +289,7 @@ public class HomeActivity extends BaseActivity {
 
     /* ================== 账号 / 积分 ================== */
 
-    private void checkCardLicense() {
-        if (!com.acooldog.toolbox.config.WebPointsManager.isLoggedIn(this)) {
-            showLoginDialog();
-            return;
-        }
-        // 已登录：后台静默刷新积分余额
-        com.acooldog.toolbox.config.WebPointsManager.fetchMe(this, new okhttp3.Callback() {
-            @Override
-            public void onFailure(@NonNull okhttp3.Call call, @NonNull java.io.IOException e) {
-                // 离线时用本地缓存余额
-            }
-
-            @Override
-            public void onResponse(@NonNull okhttp3.Call call, @NonNull okhttp3.Response response) throws java.io.IOException {
-                String raw = response.body().string();
-                com.acooldog.toolbox.config.WebPointsManager.Result r =
-                        com.acooldog.toolbox.config.WebPointsManager.parse(raw, response.code());
-                if (r.ok) {
-                    com.acooldog.toolbox.config.WebPointsManager.saveBalance(HomeActivity.this, r.balance);
-                } else if (response.code() == 401) {
-                    runOnUiThread(() -> {
-                        com.acooldog.toolbox.config.WebPointsManager.logout(HomeActivity.this);
-                        GoUtils.DisplayToast(HomeActivity.this, "登录已失效，请重新登录");
-                        showLoginDialog();
-                    });
-                }
-            }
-        });
-    }
-
-    private android.widget.TextView accountView;
-
-    /** 在主页顶部显示「账号 · 积分」，点击可刷新/切换账号。 */
-    private void refreshAccountBar() {
+    private void renderAccountBar() {
         if (accountView == null) {
             return;
         }
@@ -335,39 +305,62 @@ public class HomeActivity extends BaseActivity {
         } else {
             accountView.setText(user + " · 积分 " + balance);
         }
-        syncEntitlement();
     }
 
-    /** 静默同步畅跑卡状态，失败不打扰用户。 */
-    private void syncEntitlement() {
-        if (!com.acooldog.toolbox.config.WebPointsManager.isLoggedIn(this)) {
-            return;
-        }
-        com.acooldog.toolbox.config.WebPointsManager.fetchEntitlement(this, new okhttp3.Callback() {
-            @Override
-            public void onFailure(@NonNull okhttp3.Call call, @NonNull java.io.IOException e) {
-                // 断网时保留本地缓存
-            }
+    private boolean currentAccount(int revision, String session) {
+        return !isFinishing() && !isDestroyed() && accountRevision == revision
+                && session.equals(WebPointsManager.getToken(this));
+    }
 
-            @Override
-            public void onResponse(@NonNull okhttp3.Call call, @NonNull okhttp3.Response response) throws java.io.IOException {
-                String raw = response.body().string();
-                boolean active = com.acooldog.toolbox.config.WebPointsManager
-                        .applyEntitlement(HomeActivity.this, raw);
+    private void refreshAccountBar() {
+        renderAccountBar();
+        int revision = ++accountRevision;
+        if (!WebPointsManager.isLoggedIn(this)) return;
+        String session = WebPointsManager.getToken(this);
+        WebPointsManager.fetchMe(this, new okhttp3.Callback() {
+            @Override public void onFailure(@NonNull okhttp3.Call call, @NonNull java.io.IOException e) {
                 runOnUiThread(() -> {
-                    android.widget.TextView v = findViewById(R.id.tv_account_bar);
-                    if (v == null) {
-                        return;
-                    }
-                    String u = com.acooldog.toolbox.config.WebPointsManager.getUsername(HomeActivity.this);
-                    int b = com.acooldog.toolbox.config.WebPointsManager.getBalance(HomeActivity.this);
-                    int d = com.acooldog.toolbox.config.WebPointsManager.getPassDaysLeft(HomeActivity.this);
-                    if (active && d > 0) {
-                        v.setText(u + " · 积分 " + b + " · 畅跑卡 " + d + " 天");
-                    } else {
-                        v.setText(u + " · 积分 " + b);
+                    if (currentAccount(revision, session) && accountView != null) {
+                        accountView.append(" · 离线缓存");
                     }
                 });
+            }
+            @Override public void onResponse(@NonNull okhttp3.Call call, @NonNull okhttp3.Response response)
+                    throws java.io.IOException {
+                int code = response.code();
+                try (okhttp3.Response result = response) {
+                    String raw = result.body() == null ? "" : result.body().string();
+                    WebPointsManager.Result me = WebPointsManager.parse(raw, code);
+                    runOnUiThread(() -> {
+                        if (!currentAccount(revision, session)) return;
+                        if (code == 401) {
+                            WebPointsManager.logout(HomeActivity.this);
+                            renderAccountBar();
+                            GoUtils.DisplayToast(HomeActivity.this, "登录已失效，请重新登录");
+                            showLoginDialog();
+                        } else if (me.ok && code >= 200 && code < 300) {
+                            WebPointsManager.saveBalance(HomeActivity.this, me.balance);
+                            renderAccountBar();
+                        }
+                    });
+                }
+            }
+        });
+        WebPointsManager.fetchEntitlement(this, new okhttp3.Callback() {
+            @Override public void onFailure(@NonNull okhttp3.Call call, @NonNull java.io.IOException e) {
+                // Keep the last valid pass on network errors.
+            }
+            @Override public void onResponse(@NonNull okhttp3.Call call, @NonNull okhttp3.Response response)
+                    throws java.io.IOException {
+                try (okhttp3.Response result = response) {
+                    if (!result.isSuccessful() || result.body() == null) return;
+                    String raw = result.body().string();
+                    runOnUiThread(() -> {
+                        if (!currentAccount(revision, session)) return;
+                        WebPointsManager.applyEntitlement(HomeActivity.this, raw);
+                        renderAccountBar();
+                    });
+                }
             }
         });
     }
@@ -404,8 +397,7 @@ public class HomeActivity extends BaseActivity {
                             openReferral();
                             break;
                         case 4:
-                            checkCardLicense();
-                            syncEntitlement();
+                            refreshAccountBar();
                             GoUtils.DisplayToast(this, "正在刷新");
                             break;
                         default:
@@ -493,7 +485,6 @@ public class HomeActivity extends BaseActivity {
                 runOnUiThread(() -> {
                     GoUtils.DisplayToast(HomeActivity.this, done ? "开通成功" : fmsg);
                     refreshAccountBar();
-                    syncEntitlement();
                 });
             }
         });
@@ -658,26 +649,7 @@ public class HomeActivity extends BaseActivity {
                                 GoUtils.DisplayToast(HomeActivity.this, msg);
                                 refreshAccountBar();
                             });
-                            com.acooldog.toolbox.config.WebPointsManager.fetchMe(HomeActivity.this,
-                                    new okhttp3.Callback() {
-                                        @Override
-                                        public void onFailure(@NonNull okhttp3.Call c2, @NonNull java.io.IOException e2) {
-                                        }
 
-                                        @Override
-                                        public void onResponse(@NonNull okhttp3.Call c2, @NonNull okhttp3.Response resp2) throws java.io.IOException {
-                                            com.acooldog.toolbox.config.WebPointsManager.Result me =
-                                                    com.acooldog.toolbox.config.WebPointsManager.parse(
-                                                            resp2.body().string(), resp2.code());
-                                            if (me.ok) {
-                                                runOnUiThread(() -> {
-                                                    com.acooldog.toolbox.config.WebPointsManager
-                                                            .saveBalance(HomeActivity.this, me.balance);
-                                                    refreshAccountBar();
-                                                });
-                                            }
-                                        }
-                                    });
                         } else {
                             String msg = r.message == null || r.message.isEmpty()
                                     ? "注册失败" : r.message;
@@ -706,30 +678,9 @@ public class HomeActivity extends BaseActivity {
                         com.acooldog.toolbox.config.WebPointsManager.parse(response.body().string(), response.code());
                 if (r.ok && !r.token.isEmpty()) {
                     com.acooldog.toolbox.config.WebPointsManager.saveSession(HomeActivity.this, r.token, r.username);
-                    // 登录后立刻拉一次积分
-                    com.acooldog.toolbox.config.WebPointsManager.fetchMe(HomeActivity.this, new okhttp3.Callback() {
-                        @Override
-                        public void onFailure(@NonNull okhttp3.Call c2, @NonNull java.io.IOException e2) {
-                            runOnUiThread(() -> {
-                                refreshAccountBar();
-                                GoUtils.DisplayToast(HomeActivity.this, "登录成功");
-                            });
-                        }
-
-                        @Override
-                        public void onResponse(@NonNull okhttp3.Call c2, @NonNull okhttp3.Response resp2) throws java.io.IOException {
-                            com.acooldog.toolbox.config.WebPointsManager.Result me =
-                                    com.acooldog.toolbox.config.WebPointsManager.parse(resp2.body().string(), resp2.code());
-                            runOnUiThread(() -> {
-                                if (me.ok) {
-                                    com.acooldog.toolbox.config.WebPointsManager.saveBalance(HomeActivity.this, me.balance);
-                                    GoUtils.DisplayToast(HomeActivity.this, "登录成功，当前积分 " + me.balance);
-                                } else {
-                                    GoUtils.DisplayToast(HomeActivity.this, "登录成功");
-                                }
-                                refreshAccountBar();
-                            });
-                        }
+                    runOnUiThread(() -> {
+                        refreshAccountBar();
+                        GoUtils.DisplayToast(HomeActivity.this, "登录成功");
                     });
                 } else {
                     String msg = r.message == null || r.message.isEmpty() ? "账号或密码错误" : r.message;
@@ -873,7 +824,6 @@ public class HomeActivity extends BaseActivity {
                     if (r.ok) {
                         GoUtils.DisplayToast(HomeActivity.this, "兑换成功");
                         refreshAccountBar();
-                        syncEntitlement();
                     } else {
                         GoUtils.DisplayToast(HomeActivity.this,
                                 r.message.isEmpty() ? "卡密无效" : r.message);
