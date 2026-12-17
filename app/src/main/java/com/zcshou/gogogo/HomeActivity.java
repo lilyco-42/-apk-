@@ -375,7 +375,7 @@ public class HomeActivity extends BaseActivity {
                 : "畅跑卡：未开通（每次模拟扣 "
                   + com.acooldog.toolbox.config.WebPointsManager.COST_PER_RUN + " 积分）";
 
-        String[] items = {"畅跑卡 / 开通", "充值积分（站内）", "卡密兑换", "推荐好友 / 我的邀请码", "刷新积分与权益", "退出登录"};
+        String[] items = {"畅跑卡 / 开通", "充值积分（站内）", "卡密兑换", "分享校园跑", "刷新积分与权益", "退出登录"};
         // MaterialAlertDialog 同时给 message 和 items 时，message 会把列表吞掉，
         // 所以状态信息并进标题，列表只放操作项。
         String title = user + " · 积分 " + balance

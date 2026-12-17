@@ -59,6 +59,7 @@ public class RechargeActivity extends BaseActivity {
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
         webView.setWebViewClient(new WebViewClient() {
+            private boolean sessionApplied;
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return navigate(request.getUrl());
@@ -73,7 +74,10 @@ public class RechargeActivity extends BaseActivity {
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 progress.setVisibility(View.GONE);
-                if (isCampus(url)) injectSession();
+                if (!sessionApplied && isCampus(url)) {
+                    sessionApplied = true;
+                    injectSession();
+                }
             }
         });
 
