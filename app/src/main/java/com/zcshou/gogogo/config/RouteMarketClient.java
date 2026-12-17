@@ -18,7 +18,7 @@ import okhttp3.Request;
 import okhttp3.RequestBody;
 
 /**
- * 路线社区客户端（lain42.top /studio/api/routes*）。
+ * 路线社区客户端（lilyco42.top /campus/api/routes*）。
  *
  * 接口：
  *   GET    /routes                      列表，支持 school / q / sort / limit / offset

@@ -26,7 +26,7 @@ public class RechargeActivity extends BaseActivity {
     private ProgressBar progress;
 
     /** 直接落到商城充值页。 */
-    private static final String URL_TOPUP = "https://lain42.top/shop/";
+    private static final String URL_TOPUP = WebPointsManager.SITE_BUY;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -52,8 +52,8 @@ public class RechargeActivity extends BaseActivity {
         s.setUseWideViewPort(true);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
-        s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
-        s.setUserAgentString(s.getUserAgentString() + " PaoDouApp/2.4.1");
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setUserAgentString(s.getUserAgentString() + " PaoDouApp/2.5.3");
 
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
@@ -61,46 +61,19 @@ public class RechargeActivity extends BaseActivity {
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                String url = request.getUrl().toString();
-                // 站内 + 爱发电收银台都留在 WebView，避免跳到外部浏览器
-                if (url.startsWith("https://lain42.top")
-                        || url.startsWith("https://afdian.com")
-                        || url.startsWith("https://www.afdian.com")
-                        || url.startsWith("https://ifdian.net")) {
-                    return false;
-                }
-                try {
-                    startActivity(new android.content.Intent(
-                            android.content.Intent.ACTION_VIEW, request.getUrl()));
-                } catch (Exception ignored) {
-                }
-                return true;
+                return navigate(request.getUrl());
             }
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                if (url != null && (url.startsWith("https://lain42.top")
-                        || url.startsWith("https://afdian.com")
-                        || url.startsWith("https://www.afdian.com")
-                        || url.startsWith("https://ifdian.net"))) {
-                    return false;
-                }
-                return true;
-            }
-
-            @Override
-            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
-                super.onPageStarted(view, url, favicon);
-                // 页面脚本执行前就写入 token，页面首次拉数据即可识别登录态
-                injectSession();
+                return url == null || navigate(android.net.Uri.parse(url));
             }
 
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 progress.setVisibility(View.GONE);
-                // 再写一次，覆盖页面初始化时可能清空的键
-                injectSession();
+                if (isCampus(url)) injectSession();
             }
         });
 
@@ -115,41 +88,43 @@ public class RechargeActivity extends BaseActivity {
             public void onReceivedTitle(WebView view, String pageTitle) {
                 TextView t = findViewById(R.id.recharge_title);
                 if (t != null && pageTitle != null && !pageTitle.isEmpty()) {
-                    // 站点标题形如「推荐好友 · lain42.top」，只取前半段
+                    // 站点标题形如「推荐好友 · Lilyco」，只取前半段
                     String short_ = pageTitle.split("·")[0].trim();
                     t.setText(short_.isEmpty() ? "充值积分" : short_);
                 }
             }
         });
 
-        webView.loadUrl(getIntent().getStringExtra("url") != null
-                ? getIntent().getStringExtra("url")
-                : URL_TOPUP);
+        String target = getIntent().getStringExtra("url");
+        webView.loadUrl(isCampus(target) ? target : URL_TOPUP);
     }
 
-    /** 把 App 的登录态写进页面 localStorage，页面刷新后即为已登录。 */
+    private static boolean isCampus(String url) {
+        if (url == null) return false;
+        android.net.Uri uri = android.net.Uri.parse(url);
+        return "https".equals(uri.getScheme()) && "lilyco42.top".equals(uri.getEncodedAuthority())
+                && uri.getPath() != null && uri.getPath().startsWith("/campus/");
+    }
+
+    private boolean navigate(android.net.Uri uri) {
+        if (isCampus(uri.toString())) return false;
+        String scheme = uri.getScheme();
+        if ("https".equals(scheme) || "alipays".equals(scheme)) {
+            try {
+                startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, uri));
+            } catch (android.content.ActivityNotFoundException e) {
+                Toast.makeText(this, "未找到可打开此链接的应用", Toast.LENGTH_SHORT).show();
+            }
+        }
+        return true;
+    }
+
     private void injectSession() {
         String token = WebPointsManager.getToken(this);
-        String user = WebPointsManager.getUsername(this);
-        if (token == null || token.isEmpty()) {
-            return;
-        }
-        // 站点各页面统一读 localStorage['wb-token']（见 /sub/assets/ui.js 的 tok()）
-        String js = "(function(){try{"
-                + "localStorage.setItem('wb-token'," + quote(token) + ");"
-                + "localStorage.setItem('token'," + quote(token) + ");"
-                + "localStorage.setItem('lain42_token'," + quote(token) + ");"
-                + "localStorage.setItem('studio_token'," + quote(token) + ");"
-                + "localStorage.setItem('username'," + quote(user) + ");"
-                + "}catch(e){}})();";
+        String js = "(function(){if(location.origin!=='https://lilyco42.top'||!location.pathname.startsWith('/campus/'))return;"
+                + "const k='campus_session_v1',v=" + org.json.JSONObject.quote(token == null ? "" : token) + ";"
+                + "if((localStorage.getItem(k)||'')!==v){if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);location.reload();}})()";
         webView.evaluateJavascript(js, null);
-    }
-
-    private static String quote(String s) {
-        if (s == null) {
-            return "''";
-        }
-        return "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'";
     }
 
     @Override

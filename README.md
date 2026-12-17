@@ -1,6 +1,6 @@
 # 跑都不跑
 
-当前版本：**v2.5.2**（versionCode 20502）
+当前版本：**v2.5.3**（versionCode 20503）
 
 [Lilyco 校园跑下载与更新](https://lilyco42.top/campus/) · [GitHub 备用下载](https://github.com/lilyco-42/-apk-/releases/latest)
 
@@ -11,7 +11,7 @@
 源码与发行页：https://github.com/lilyco-42/-apk-
 
 在原项目基础上加了账号与积分（路线社区、畅跑卡、站内充值、邀请码推荐分成），
-服务端在 lain42.top，与上游不是同一套签名，**请勿与上游 APK 混装**。
+服务入口在 lilyco42.top/campus/，与上游不是同一套签名，**请勿与上游 APK 混装**。
 
 ## 检查更新怎么工作
 
@@ -29,7 +29,7 @@ https://api.github.com/repos/lilyco-42/-apk-/releases/latest
 
 | 操作 | 要改的 |
 |---|---|
-| 发当前这一版 | 推 tag `v2.5.2`，CI 自动构建签名包并发布到这个 Release |
+| 发当前这一版 | 推 tag `v2.5.3`，CI 自动构建签名包并发布到这个 Release |
 | 以后发新版 | 先递增 versionName、versionCode 和根目录 `update.json` 的 version，再打同名 tag |
 
 Release 上的资产名固定为 `PaDouBuPao_arm64-v8a_release.apk`（ASCII，便于
@@ -40,7 +40,7 @@ Release 上的资产名固定为 `PaDouBuPao_arm64-v8a_release.apk`（ASCII，�
 
 App 所有网络请求都走 `config/HttpUserAgent` 拦截器，统一发送
 `PaDouBuPao/<versionName>`。**不要**让请求落到 OkHttp 默认的 `okhttp/4.12.0`：
-lain42.top 的反代用 `block_script_bots` 拦截 `okhttp/`、`curl/`、`python-requests/`
+过渡期账本服务的反代用 `block_script_bots` 拦截 `okhttp/`、`curl/`、`python-requests/`
 等 UA，命中会回 403 纯文本，客户端就只会显示「服务器返回数据解析失败」。
 
 ## 打开工程

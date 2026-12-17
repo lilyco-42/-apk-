@@ -413,7 +413,7 @@ public class HomeActivity extends BaseActivity {
     /** 打开推荐分成页（站内 WebView）。 */
     private void openReferral() {
         android.content.Intent i = new android.content.Intent(this, RechargeActivity.class);
-        i.putExtra("url", "https://lain42.top/referral.html");
+        i.putExtra("url", "https://lilyco42.top/campus/referral.html");
         startActivity(i);
     }
 
@@ -588,7 +588,7 @@ public class HomeActivity extends BaseActivity {
         android.widget.ScrollView form = new android.widget.ScrollView(this);
         form.addView(box);
         new MaterialAlertDialogBuilder(this)
-                .setTitle("注册 lain42 账号")
+                .setTitle("注册 校园跑账号")
                 .setView(form)
                 .setCancelable(false)
                 .setPositiveButton("注册", (dialog, which) -> {
@@ -800,7 +800,7 @@ public class HomeActivity extends BaseActivity {
     /** 打开爱发电充值页（站内 WebView）。 */
     private void openAfdian() {
         android.content.Intent i = new android.content.Intent(this, RechargeActivity.class);
-        i.putExtra("url", "https://lain42.top/shop/#topup");
+        i.putExtra("url", "https://lilyco42.top/campus/account.html#topup");
         startActivity(i);
     }
 

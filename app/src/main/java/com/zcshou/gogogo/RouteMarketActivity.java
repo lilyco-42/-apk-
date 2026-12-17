@@ -124,7 +124,7 @@ public class RouteMarketActivity extends BaseActivity {
 
     private void reload() {
         if (!WebPointsManager.isLoggedIn(this) && !"all".equals(view)) {
-            toast("请先在首页登录 lain42 账号");
+            toast("请先在首页登录 校园跑账号");
             switchView("all");
             return;
         }
@@ -702,7 +702,7 @@ public class RouteMarketActivity extends BaseActivity {
         box.addView(passInput);
 
         new MaterialAlertDialogBuilder(this)
-                .setTitle("登录 lain42 账号")
+                .setTitle("登录 校园跑账号")
                 .setView(box)
                 .setPositiveButton("登录", (d, w) -> {
                     String u = userInput.getText().toString().trim();
@@ -751,7 +751,7 @@ public class RouteMarketActivity extends BaseActivity {
         box.addView(hint);
 
         new MaterialAlertDialogBuilder(this)
-                .setTitle("注册 lain42 账号")
+                .setTitle("注册 校园跑账号")
                 .setView(box)
                 .setPositiveButton("注册", (d, w) -> {
                     String u = userInput.getText().toString().trim();

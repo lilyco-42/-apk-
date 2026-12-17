@@ -9,7 +9,7 @@
     <string name="ink_community_detail">浏览其他人分享的路线</string>
     <string name="ink_start">选择路线并开始</string>
     <string name="ink_login_heading">登录校园跑</string>
-    <string name="ink_login_caption">使用 lain42.top 账号查看积分和畅跑卡。</string>
+    <string name="ink_login_caption">使用 校园跑账号查看积分和畅跑卡。</string>
     <string name="ink_username">用户名</string>
     <string name="ink_password">密码</string>
     <string name="ink_login">登录</string>

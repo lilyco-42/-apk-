@@ -17,7 +17,7 @@ import okhttp3.RequestBody;
 import org.json.JSONObject;
 
 /**
- * 对接 lain42.top 站点账号 + 积分体系。
+ * 对接 Lilyco 校园跑账号 + 积分体系。
  *
  * 服务端接口（已验证可用）：
  *   GET  {BASE}/register/challenge -> {challenge, min_age, ttl}
@@ -33,12 +33,12 @@ import org.json.JSONObject;
 public final class WebPointsManager {
 
     /** 站点 API 基址（走 pingap -> billing:4700）。 */
-    public static final String API_BASE = "https://lain42.top/studio/api";
+    public static final String API_BASE = "https://lilyco42.top/campus/api";
 
     /** 用户侧页面（登录/充值/卡密兑换都在站点里）。 */
-    public static final String SITE_HOME = "https://lain42.top/";
-    public static final String SITE_BUY = "https://lain42.top/shop/#topup";
-    public static final String SITE_ACCOUNT = "https://lain42.top/account/?from=paodou";
+    public static final String SITE_HOME = "https://lilyco42.top/campus/";
+    public static final String SITE_BUY = "https://lilyco42.top/campus/account.html#topup";
+    public static final String SITE_ACCOUNT = "https://lilyco42.top/campus/account.html";
 
     /** 每次开始一次模拟消耗多少积分（无畅跑卡时）。 */
     public static final int COST_PER_RUN = 1;
